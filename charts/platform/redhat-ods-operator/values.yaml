@@ -35,25 +35,23 @@ datasciencecluster:
   # stack, training. modelmeshserving is Removed because KServe owns the
   # serving path (the two are mutually exclusive).
   components:
-    dashboard:
-      managementState: Managed
-    workbenches:
-      managementState: Managed
-    datasciencepipelines:
-      managementState: Managed
-    ray:
-      managementState: Managed
-    kserve:
-      managementState: Managed
-    kserve-localmodel-serving:
-      managementState: Managed
-    modelregistry:
-      managementState: Managed
-    training:
-      managementState: Managed
-    vmaas:
-      managementState: Managed
-    modelmeshserving:
-      managementState: Removed
-    trustyai:
-      managementState: Removed
+    dashboard: Managed
+    workbenches: Managed
+    datasciencepipelines: Managed
+    ray: Managed
+    kserve: Managed
+    modelregistry: Managed
+    trainingoperator: Managed
+    # KServe runs on Knative/Kourier (see openshift-serverless chart) - no
+    # Service Mesh on 3 MS-A2 nodes. ModelMesh is the alternative serving
+    # plane to KServe, not complementary -> Removed. ODS 3.5 DSC schema keys
+    # (live CRD): codeflare dashboard datasciencepipelines feastoperator
+    # kserve kueue llamastackoperator modelmeshserving modelregistry ray
+    # trainingoperator trustyai workbenches. 'kserve-localmodel' and
+    # 'vmaas' DO NOT exist in 3.5 - SSA rejects them.
+    modelmeshserving: Removed
+    trustyai: Removed
+    codeflare: Removed
+    kueue: Removed
+    feastoperator: Removed
+    llamastackoperator: Removed

@@ -1,6 +1,13 @@
 # ocp (homelab) overlay - Red Hat Edge Manager (official redhat-rhem chart 1.4.1).
 enabled: true
 redhat-rhem:
+  upgradeHooks:
+    # Fresh install: the dry-run migration is a pre-install/pre-upgrade hook
+    # whose ServiceAccount is only created by the main sync -> pod creation
+    # is forbidden forever (job-controller FailedCreate). The real migration
+    # is gated on .Release.IsUpgrade; first-time schema comes from the db
+    # image + api autoMigrate. Safe to disable on a new install.
+    databaseMigrationDryRun: false
   global:
     auth:
       # Pin auth mode: the chart auto-detects OpenShift via a cluster lookup

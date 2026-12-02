@@ -29,23 +29,21 @@ subscription:
 datasciencecluster:
   create: true
   name: default
-  # managementState per component. Omitted components default to Removed.
-  # Kept lean for 3x MS-A2: dashboard+workbenches (interactive),
-  # pipelines+ray (workflow), kserve(+localmodel)+modelregistry+serving
-  # stack, training. modelmeshserving is Removed because KServe owns the
-  # serving path (the two are mutually exclusive).
-  # DSC v2 (storage-served in rhods-operator 3.5): component values are
-  # objects {managementState}; key set from the live CRD v2 schema.
-  # datasciencepipelines was renamed to 'aipipelines' in v2.
+  # DSC v2 (rhods-operator 3.5): a component present = Managed (the v2
+  # admission webhook REJECTS managementState: Managed - omit it); only
+  # components you want off get {managementState: Removed}. Key set from the
+  # live CRD v2 schema; 'datasciencepipelines' was renamed 'aipipelines'.
+  # KServe Managed via Kourier (openshift-serverless chart) - no OSSM on the
+  # 3 MS-A2 nodes. ModelMesh is the alternative serving plane -> not in v2.
   components:
-    dashboard: {managementState: Managed}
-    workbenches: {managementState: Managed}
-    aipipelines: {managementState: Managed}
-    ray: {managementState: Managed}
-    kserve: {managementState: Managed}
-    modelregistry: {managementState: Managed}
-    trainingoperator: {managementState: Managed}
-    kueue: {managementState: Managed}
+    dashboard: {}
+    workbenches: {}
+    aipipelines: {}
+    ray: {}
+    kserve: {}
+    modelregistry: {}
+    trainingoperator: {}
+    kueue: {}
     trustyai: {managementState: Removed}
     aigateway: {managementState: Removed}
     feastoperator: {managementState: Removed}

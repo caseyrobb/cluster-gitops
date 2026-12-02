@@ -21,6 +21,8 @@ spec:
     istio:
       enabled: false
     kourier:
-      enable-proxy-protocol: {{ .Values.knativeServing.kourier.enableProxyProtocol }}
+      # Declared in the operator-normalized form (it rewrites this block and
+      # drops unlisted keys, e.g. enable-proxy-protocol) -> stable diff.
+      enabled: {{ .Values.knativeServing.kourier.enabled }}
 {{- end }}
 {{- end }}

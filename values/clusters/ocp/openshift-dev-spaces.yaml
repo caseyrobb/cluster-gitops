@@ -1,0 +1,4 @@
+# ocp (homelab) overlay - Red Hat OpenShift Dev Spaces.
+# Default CheCluster (Casey's choice 2026-12-02): built-in devfile registry,
+# operator defaults, workspace PVCs on the LVMS default storage class.
+enabled: true

@@ -1,0 +1,19 @@
+{{- if .Values.enabled }}
+{{- if .Values.checluster.create }}
+apiVersion: org.eclipse.che/v1
+kind: CheCluster
+metadata:
+  name: {{ .Values.checluster.name }}
+  namespace: {{ .Values.namespace.name }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+    # The CRD is created by the Dev Spaces operator, not by Git, so the
+    # type is unknown to the API server on first sync.
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+  labels:
+    app.kubernetes.io/name: openshift-dev-spaces
+    app.kubernetes.io/component: instance
+spec:
+  {{- toYaml .Values.checluster.spec | nindent 6 }}
+{{- end }}
+{{- end }}

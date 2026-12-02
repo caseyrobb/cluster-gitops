@@ -1,0 +1,2 @@
+# ocp (homelab) overlay - OpenShift Serverless (Knative + Kourier) for ODS KServe.
+enabled: true

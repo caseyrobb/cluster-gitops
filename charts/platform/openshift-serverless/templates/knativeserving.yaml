@@ -1,0 +1,20 @@
+{{- if .Values.enabled }}
+{{- if .Values.knativeServing.create }}
+apiVersion: operator.knative.dev/v1
+kind: KnativeServing
+metadata:
+  name: knative-serving
+  namespace: knative-serving
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+    # The CRD is created by the serverless operator, not by Git, so the
+    # type is unknown to the API server on first sync.
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+  labels:
+    app.kubernetes.io/name: openshift-serverless
+    app.kubernetes.io/component: serving
+spec:
+  ingress:
+    class: {{ .Values.knativeServing.ingressClass }}
+{{- end }}
+{{- end }}

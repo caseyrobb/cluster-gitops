@@ -1,0 +1,33 @@
+# Red Hat OpenShift Dev Spaces, OLM-driven (Subscription `devspaces` from
+# redhat-operators; NOTE the package name is `devspaces`, not
+# `dev-spaces-operator`) + a default CheCluster instance.
+#
+# Channel: stable -> devspacesoperator.v3.31.5 (verified against the live
+# catalog 2026-12-02). Default CheCluster spec {} lets the operator apply
+# all product defaults (built-in devfile registry, LVMS default storage).
+enabled: true
+
+namespace:
+  create: true
+  name: openshift-dev-spaces
+
+operatorGroup:
+  # AllNamespaces OG (empty spec): matches the OperatorHub default install;
+  # the operator reconciles CheCluster in its own namespace but provisions
+  # workspace/registry resources elsewhere.
+  enabled: true
+
+subscription:
+  package: devspaces
+  channel: stable
+  source: redhat-operators
+  sourceNamespace: openshift-marketplace
+  installPlanApproval: Automatic
+
+checluster:
+  create: true
+  # `defaults` is the conventional single-instance name in Red Hat docs.
+  name: defaults
+  # Empty spec = operator defaults. Extra spec keys are merged verbatim
+  # into CheCluster.spec (advanced escape hatch).
+  spec: {}

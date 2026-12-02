@@ -1,0 +1,5 @@
+# ocp (homelab) overlay - Red Hat OpenShift AI.
+# Full Data Science posture (Casey's choice 2026-12-02): dashboard, workbenches,
+# pipelines+ray, KServe(+localmodel)+modelregistry, training, vmaas. Serving runs
+# on Knative Kourier (no Service Mesh on this 3-node cluster).
+enabled: true

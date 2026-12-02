@@ -1,0 +1,14 @@
+{{- if .Values.enabled }}
+{{- if .Values.namespace.create }}
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ .Values.namespace.name }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+  labels:
+    app.kubernetes.io/name: redhat-ods-operator
+    app.kubernetes.io/part-of: redhat-ods-operator
+    openshift.io/cluster-monitoring: "true"
+{{- end }}
+{{- end }}

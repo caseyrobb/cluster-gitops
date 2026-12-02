@@ -37,6 +37,21 @@ spec:
       destination:
         server: '{{.server}}'
         namespace: '{{.path.basename}}'
+      ignoreDifferences:
+        # serverless-operator normalizes spec.ingress (adds contour/registry
+        # defaults) - Git declares the normalized form but the operator may
+        # still stamp ordering; ignore spec drift on this CR.
+        - group: operator.knative.dev
+          kind: KnativeServing
+          jsonPointers:
+            - /spec
+        # flightctl-api self-writes its discovery document at startup; Git
+        # only seeds it (scoped by name - other ConfigMaps stay enforced).
+        - group: ""
+          kind: ConfigMap
+          name: flightctl-discovery
+          jsonPointers:
+            - /data
       syncPolicy:
         automated:
           prune: true

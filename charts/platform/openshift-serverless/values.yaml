@@ -32,4 +32,4 @@ knativeServing:
   # is installed later (and the OSSM operator chart added).
   kourier:
     # KServe routes via Kourier - keeps OSSM off the 3 MS-A2 nodes
-    enableProxyProtocol: true
+    enabled: true

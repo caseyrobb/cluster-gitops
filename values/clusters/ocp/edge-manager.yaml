@@ -3,6 +3,10 @@ enabled: true
 redhat-rhem:
   global:
     auth:
+      # Pin auth mode: the chart auto-detects OpenShift via a cluster lookup
+      # which is EMPTY in offline render (Argo/CI) -> it silently falls back
+      # to k8s auth and 'Login with OpenShift' would never work.
+      type: openshift
       # CA bundle that signed the cluster ingress certificate
       # (default-ingress-cert configmap, openshift-config-managed). Edge devices
       # and the flightctl CLI use this to verify the REM API route. MISMATCH OR
@@ -93,6 +97,17 @@ redhat-rhem:
         TT0mQ/r5XyA4MEAiabn7XJjvCERlF2dcn2wqJw+CreTkkQ2R
         -----END CERTIFICATE-----
       insecureSkipTlsVerify: false
+      # The chart lookup()-detects the oauth-openshift route - empty during
+      # offline helm render (Argo/CI), so pin the cluster's OAuth endpoints.
+      # Auth model per REDM docs = OpenShift OAuth ('Login with OpenShift',
+      # flightctl login --token=$(oc whoami -t)); chart job registers the
+      # OAuth client (createAdminUser true). NOTE: the oauth flow still
+      # bounces through the Keycloak 'homelab' realm (oauth cluster CR IDP) -
+      # transparent to flightctl.
+      openshift:
+        authorizationUrl: https://oauth-openshift.apps.ocp.redcomet.ca/oauth/authorize
+        tokenUrl: https://oauth-openshift.apps.ocp.redcomet.ca/oauth/token
+        issuer: https://oauth-openshift.apps.ocp.redcomet.ca
     # Casey 2026-12-02: enable multicluster extensions now; ACM will be installed
     # later. Until ACM/multicluster-engine exists the console plugin simply has
     # no host page to attach to - harmless.

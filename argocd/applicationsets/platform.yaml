@@ -52,6 +52,93 @@ spec:
           name: flightctl-discovery
           jsonPointers:
             - /data
+        # The redhat-rhem chart randAlphaNum-generates db/kv/oauth secrets and
+        # embeds them in several configs on EVERY helm render. In GitOps each
+        # sync would rotate them (breaking the running stack); live values are
+        # authoritative. Name-scoped so all other Secrets/ConfigMaps stay
+        # fully enforced.
+        - group: ""
+          kind: Secret
+          name: flightctl-db-admin-secret
+          jsonPointers:
+            - /data
+            - /stringData
+        - group: ""
+          kind: Secret
+          name: flightctl-db-app-secret
+          jsonPointers:
+            - /data
+            - /stringData
+        - group: ""
+          kind: Secret
+          name: flightctl-db-migration-secret
+          jsonPointers:
+            - /data
+            - /stringData
+        - group: ""
+          kind: Secret
+          name: flightctl-kv-secret
+          jsonPointers:
+            - /data
+            - /stringData
+        - group: ""
+          kind: Secret
+          name: flightctl-ui-certs
+          jsonPointers:
+            - /data
+            - /stringData
+        - group: ""
+          kind: Secret
+          name: flightctl-alertmanager-proxy-certs
+          jsonPointers:
+            - /data
+            - /stringData
+        - group: ""
+          kind: ConfigMap
+          name: flightctl-api-config
+          jsonPointers:
+            - /data
+        - group: ""
+          kind: ConfigMap
+          name: flightctl-imagebuilder-api-config
+          jsonPointers:
+            - /data
+        - group: ""
+          kind: ConfigMap
+          name: flightctl-remote-access-config
+          jsonPointers:
+            - /data
+        - group: ""
+          kind: ConfigMap
+          name: flightctl-alertmanager-proxy-config
+          jsonPointers:
+            - /data
+        # OAuthClient secret is the chart-generated client secret (same
+        # randomizer; must keep matching flightctl-api-config).
+        - group: oauth.openshift.io
+          kind: OAuthClient
+          name: flightctl-edge-manager
+          jsonPointers:
+            - /secret
+        # SCC gets defaults stamped by the API server (empty-list vs null)
+        # and the SA binding; policy fields themselves stay enforced via Git.
+        - group: security.openshift.io
+          kind: SecurityContextConstraints
+          name: flightctl-delta-worker
+          jsonPointers:
+            - /users
+            - /groups
+            - /requiredDropCapabilities
+            - /defaultAddCapabilities
+            - /allowedCapabilities
+        # alertmanager sts: defaulting mutates updateStrategy/pvc retention/
+        # template annotations post-apply; chart is version-pinned, review
+        # manually on chart upgrades.
+        - group: apps
+          kind: StatefulSet
+          name: flightctl-alertmanager
+          jsonPointers:
+            - /spec
       syncPolicy:
         automated:
           prune: true

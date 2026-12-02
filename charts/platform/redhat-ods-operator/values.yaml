@@ -34,24 +34,24 @@ datasciencecluster:
   # pipelines+ray (workflow), kserve(+localmodel)+modelregistry+serving
   # stack, training. modelmeshserving is Removed because KServe owns the
   # serving path (the two are mutually exclusive).
+  # DSC v2 (storage-served in rhods-operator 3.5): component values are
+  # objects {managementState}; key set from the live CRD v2 schema.
+  # datasciencepipelines was renamed to 'aipipelines' in v2.
   components:
-    dashboard: Managed
-    workbenches: Managed
-    datasciencepipelines: Managed
-    ray: Managed
-    kserve: Managed
-    modelregistry: Managed
-    trainingoperator: Managed
-    # KServe runs on Knative/Kourier (see openshift-serverless chart) - no
-    # Service Mesh on 3 MS-A2 nodes. ModelMesh is the alternative serving
-    # plane to KServe, not complementary -> Removed. ODS 3.5 DSC schema keys
-    # (live CRD): codeflare dashboard datasciencepipelines feastoperator
-    # kserve kueue llamastackoperator modelmeshserving modelregistry ray
-    # trainingoperator trustyai workbenches. 'kserve-localmodel' and
-    # 'vmaas' DO NOT exist in 3.5 - SSA rejects them.
-    modelmeshserving: Removed
-    trustyai: Removed
-    codeflare: Removed
-    kueue: Removed
-    feastoperator: Removed
-    llamastackoperator: Removed
+    dashboard: {managementState: Managed}
+    workbenches: {managementState: Managed}
+    aipipelines: {managementState: Managed}
+    ray: {managementState: Managed}
+    kserve: {managementState: Managed}
+    modelregistry: {managementState: Managed}
+    trainingoperator: {managementState: Managed}
+    kueue: {managementState: Managed}
+    trustyai: {managementState: Removed}
+    aigateway: {managementState: Removed}
+    feastoperator: {managementState: Removed}
+    llamastackoperator: {managementState: Removed}
+    mcplifecycleoperator: {managementState: Removed}
+    mlflowoperator: {managementState: Removed}
+    ogx: {managementState: Removed}
+    sparkoperator: {managementState: Removed}
+    trainer: {managementState: Removed}

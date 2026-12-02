@@ -1,6 +1,6 @@
 {{- if .Values.enabled }}
 {{- if .Values.knativeServing.create }}
-apiVersion: operator.knative.dev/v1
+apiVersion: operator.knative.dev/v1beta1
 kind: KnativeServing
 metadata:
   name: knative-serving
@@ -14,7 +14,13 @@ metadata:
     app.kubernetes.io/name: openshift-serverless
     app.kubernetes.io/component: serving
 spec:
+  # OCP Serverless no-mesh path: Kourier instead of Service Mesh/Istio.
+  # (The live CRD serves only v1beta1; 'class' is not a declared field -
+  #  ingress selection is istio/kourier blocks.)
   ingress:
-    class: {{ .Values.knativeServing.ingressClass }}
+    istio:
+      enabled: false
+    kourier:
+      enable-proxy-protocol: {{ .Values.knativeServing.kourier.enableProxyProtocol }}
 {{- end }}
 {{- end }}

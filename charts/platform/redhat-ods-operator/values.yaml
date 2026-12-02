@@ -29,21 +29,23 @@ subscription:
 datasciencecluster:
   create: true
   name: default
-  # DSC v2 (rhods-operator 3.5): a component present = Managed (the v2
-  # admission webhook REJECTS managementState: Managed - omit it); only
-  # components you want off get {managementState: Removed}. Key set from the
-  # live CRD v2 schema; 'datasciencepipelines' was renamed 'aipipelines'.
-  # KServe Managed via Kourier (openshift-serverless chart) - no OSSM on the
-  # 3 MS-A2 nodes. ModelMesh is the alternative serving plane -> not in v2.
+  # DSC v2 (rhods-operator 3.5 / opendatahub-operator): managementState
+  # Managed per component; 'Removed' to disable. KEY GOTCHA: the v2 webhook
+  # denyKueueManagedState rejects managementState: Managed for KUEUE ONLY
+  # (kueue is operator-managed via aipipelines) - message is generic
+  # ("Managed is no longer supported as a managementState") without naming
+  # the field. Empty {} defaults to Removed, not Managed.
+  # 'datasciencepipelines' -> 'aipipelines' in v2; KServe Managed on Kourier
+  # (openshift-serverless chart) - no OSSM on the 3 MS-A2 nodes.
   components:
-    dashboard: {}
-    workbenches: {}
-    aipipelines: {}
-    ray: {}
-    kserve: {}
-    modelregistry: {}
-    trainingoperator: {}
-    kueue: {}
+    dashboard: {managementState: Managed}
+    workbenches: {managementState: Managed}
+    aipipelines: {managementState: Managed}
+    ray: {managementState: Managed}
+    kserve: {managementState: Managed}
+    modelregistry: {managementState: Managed}
+    trainingoperator: {managementState: Managed}
+    kueue: {managementState: Removed}
     trustyai: {managementState: Removed}
     aigateway: {managementState: Removed}
     feastoperator: {managementState: Removed}

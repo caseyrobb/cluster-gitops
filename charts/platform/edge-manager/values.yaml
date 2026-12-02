@@ -2,5 +2,17 @@
 # (helm show values openshift/redhat-rhem --version 1.4.1). Cluster-specific
 # values (ingress CA bundle, multicluster extensions, storage class) live
 # in values/clusters/ocp/edge-manager.yaml.
+#
+# The redhat-rhem chart hard-fails helm rendering when API-server detection
+# ('auto') is required but no cluster is reachable (CI and Argo render
+# without cluster access). Sentinel defaults below make the bare chart
+# render; every real deployment MUST override baseDomain via the cluster
+# overlay (the sentinel .invalid TLD never resolves, so a missed override
+# fails loudly at access time rather than silently pointing at a wrong host).
 enabled: true
-redhat-rhem: {}
+redhat-rhem:
+  global:
+    baseDomain: edge-manager.invalid
+    exposeServicesMethod: route
+    generateCertificates: builtin
+    routeExternalCertificate: "false"

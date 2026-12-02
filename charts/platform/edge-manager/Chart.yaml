@@ -14,3 +14,5 @@ dependencies:
   - name: redhat-rhem
     version: 1.4.1
     repository: https://charts.openshift.io/
+    # Master switch: `enabled=false` renders ZERO resources (CI gate).
+    condition: enabled

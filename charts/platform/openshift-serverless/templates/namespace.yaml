@@ -1,0 +1,24 @@
+{{- if .Values.enabled }}
+{{- if .Values.namespace.create }}
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ .Values.namespace.name }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+  labels:
+    app.kubernetes.io/name: openshift-serverless
+    app.kubernetes.io/part-of: openshift-serverless
+---
+# KnativeServing CRs must live in `knative-serving` (operator convention).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: knative-serving
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+  labels:
+    app.kubernetes.io/name: openshift-serverless
+    app.kubernetes.io/part-of: openshift-serverless
+{{- end }}
+{{- end }}

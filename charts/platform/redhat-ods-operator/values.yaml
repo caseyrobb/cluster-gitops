@@ -1,0 +1,59 @@
+# Red Hat OpenShift AI (RHOAI), OLM-driven (Subscription `rhods-operator`
+# from redhat-operators) + one DataScienceCluster instance.
+#
+# Channel: stable-3.5 -> rhods-operator.3.5.4 (verified against the live
+# catalog 2026-12-02). Note the catalog's plain `fast`/`stable` channels are
+# pinned at the legacy 2.25 line - the 3.x product line uses named channels.
+#
+# KServe is used with Knative Kourier ingress (see openshift-serverless
+# chart); Service Mesh is intentionally NOT deployed on this 3-node cluster.
+enabled: true
+
+namespace:
+  create: true
+  name: redhat-ods-operator
+
+operatorGroup:
+  # AllNamespaces OG (empty spec): RHOAI deploys component operands into
+  # many namespaces (kserve, kubeflow, opendatahub, ...) outside the
+  # operator namespace. This mirrors the OperatorHub default install.
+  enabled: true
+
+subscription:
+  package: rhods-operator
+  channel: stable-3.5
+  source: redhat-operators
+  sourceNamespace: openshift-marketplace
+  installPlanApproval: Automatic
+
+datasciencecluster:
+  create: true
+  name: default
+  # managementState per component. Omitted components default to Removed.
+  # Kept lean for 3x MS-A2: dashboard+workbenches (interactive),
+  # pipelines+ray (workflow), kserve(+localmodel)+modelregistry+serving
+  # stack, training. modelmeshserving is Removed because KServe owns the
+  # serving path (the two are mutually exclusive).
+  components:
+    dashboard:
+      managementState: Managed
+    workbenches:
+      managementState: Managed
+    datasciencepipelines:
+      managementState: Managed
+    ray:
+      managementState: Managed
+    kserve:
+      managementState: Managed
+    kserve-localmodel-serving:
+      managementState: Managed
+    modelregistry:
+      managementState: Managed
+    training:
+      managementState: Managed
+    vmaas:
+      managementState: Managed
+    modelmeshserving:
+      managementState: Removed
+    trustyai:
+      managementState: Removed

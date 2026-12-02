@@ -1,0 +1,33 @@
+# OpenShift Serverless operator, OLM-driven (Subscription from redhat-operators),
+# packaged per this repo's GitOps convention. Chart dir name == Argo destination
+# namespace; resources set metadata.namespace explicitly where they differ
+# (KnativeServing lives in `knative-serving`, not the operator namespace).
+#
+# Why this chart exists: OpenShift AI KServe needs Knative Serving. We use the
+# Kourier ingress class (documented KServe alternative to Service Mesh/Istio)
+# so the mesh operator is not required on this 3-node cluster.
+enabled: true
+
+namespace:
+  create: true
+  name: openshift-serverless
+
+operatorGroup:
+  # AllNamespaces OG (empty spec): the serverless operator must watch
+  # `knative-serving` (where KnativeServing CRs live), not just its own ns.
+  enabled: true
+
+subscription:
+  package: serverless-operator
+  # stable-1.37 -> serverless-operator.v1.37.4 (verified against the live
+  # redhat-operators catalog 2026-12-02). Newest GA line; ODS 3.5 supports it.
+  channel: stable-1.37
+  source: redhat-operators
+  sourceNamespace: openshift-marketplace
+  installPlanApproval: Automatic
+
+knativeServing:
+  create: true
+  # kourier = KServe-without-mesh path. Flip to istio only if Service Mesh
+  # is installed later (and the OSSM operator chart added).
+  ingressClass: kourier

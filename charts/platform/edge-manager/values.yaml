@@ -1,0 +1,6 @@
+# Umbrella chart - all knobs live in the upstream redhat-rhem values
+# (helm show values openshift/redhat-rhem --version 1.4.1). Cluster-specific
+# values (ingress CA bundle, multicluster extensions, storage class) live
+# in values/clusters/ocp/edge-manager.yaml.
+enabled: true
+redhat-rhem: {}

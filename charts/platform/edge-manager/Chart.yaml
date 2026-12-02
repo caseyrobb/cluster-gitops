@@ -1,0 +1,16 @@
+apiVersion: v2
+name: edge-manager
+description: |
+  Umbrella for the OFFICIAL Red Hat Edge Manager Helm chart (redhat-rhem,
+  published on https://charts.openshift.io/ - same repo as the ROSG
+  wrappers). The packaged dependency tgz under charts/ is committed, so
+  Argo renders hermetically without reaching charts.openshift.io.
+  Upgrades: helm dependency update charts/platform/edge-manager
+  (bumps Chart.lock + charts/*.tgz - commit both).
+type: application
+version: 0.1.0
+appVersion: "1.4.1"
+dependencies:
+  - name: redhat-rhem
+    version: 1.4.1
+    repository: https://charts.openshift.io/

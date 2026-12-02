@@ -1,0 +1,18 @@
+{{- if .Values.enabled }}
+{{- if .Values.operatorGroup.enabled }}
+apiVersion: operators.coreos.com/v1
+kind: OperatorGroup
+metadata:
+  name: serverless-operator
+  namespace: {{ .Values.namespace.name }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+  labels:
+    app.kubernetes.io/name: openshift-serverless
+    app.kubernetes.io/component: operator
+# AllNamespaces OG (no targetNamespaces): the KnativeServing CR lives in
+# `knative-serving`, outside the operator namespace, so a SingleNamespace
+# OG would never see it.
+spec: {}
+{{- end }}
+{{- end }}

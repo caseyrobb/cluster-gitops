@@ -1,0 +1,16 @@
+{{- if .Values.enabled }}
+{{- if .Values.operatorGroup.enabled }}
+apiVersion: operators.coreos.com/v1
+kind: OperatorGroup
+metadata:
+  name: devspaces-operator
+  namespace: {{ .Values.namespace.name }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+  labels:
+    app.kubernetes.io/name: openshift-dev-spaces
+    app.kubernetes.io/component: operator
+# AllNamespaces OG (no targetNamespaces) - see values.yaml rationale.
+spec: {}
+{{- end }}
+{{- end }}

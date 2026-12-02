@@ -95,6 +95,18 @@ SOFT_CLUSTER_CRDS = [
     # charts/platform/openshift-nmstate NNCPs: CRD created by the NMState
     # operator (OLM), product-specific.
     "nodenetworkconfigurationpolicies.nmstate.io",
+    # charts/platform/redhat-ods-operator DataScienceCluster: CRD created by
+    # the RHOAI operator (OLM). opendatahub-operator does not commit full CRD
+    # yamls (kustomize-generated), so no community bootstrap is possible —
+    # live-cluster only, same rationale as HCO.
+    "datascienceclusters.datasciencecluster.opendatahub.io",
+    # charts/platform/openshift-serverless KnativeServing: the Red Hat
+    # serverless-operator ships its own CRD build; community knative/operator
+    # drifts (RH adds openshift-specific defaults), so live-cluster only.
+    "knativeservings.operator.knative.dev",
+    # charts/platform/openshift-dev-spaces CheCluster: CRD created by the
+    # Dev Spaces operator (OLM), product build of the eclipse-che CRD.
+    "checlusters.org.eclipse.che",
 ]
 
 OUT_ROOT = os.path.join(".ci", "schemas")

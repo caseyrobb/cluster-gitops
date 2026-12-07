@@ -1,0 +1,106 @@
+{{- if .Values.enabled }}
+{{- /*
+  In-database posture from the RHBK Operator Guide's deployment example:
+  one rhel9/postgresql-16 pod on a PVC, credentials from the ESO-owned
+  db secret. Homelab scale only - no HA, no backups.
+*/}}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ .Values.database.name }}
+  namespace: {{ .Values.namespace.name }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+  labels:
+    app.kubernetes.io/name: redhat-build-of-keycloak
+    app.kubernetes.io/component: database
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: {{ .Values.database.size }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.database.name }}
+  namespace: {{ .Values.namespace.name }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+  labels:
+    app.kubernetes.io/name: redhat-build-of-keycloak
+    app.kubernetes.io/component: database
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: redhat-build-of-keycloak
+      app.kubernetes.io/component: database
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: redhat-build-of-keycloak
+        app.kubernetes.io/component: database
+    spec:
+      securityContext:
+{{ toYaml .Values.database.securityContext | indent 8 }}
+      containers:
+      - name: postgresql
+        image: {{ .Values.database.image }}
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 5432
+          name: postgresql
+        env:
+        - name: POSTGRESQL_USER
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.secrets.db.name }}
+              key: username
+        - name: POSTGRESQL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.secrets.db.name }}
+              key: password
+        - name: POSTGRESQL_DATABASE
+          value: {{ .Values.database.database | quote }}
+        readinessProbe:
+          exec:
+            command:
+            - bash
+            - -c
+            - pg_isready -q -h 127.0.0.1 -U "$POSTGRESQL_USER" -d "$POSTGRESQL_DATABASE"
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        resources:
+{{ toYaml .Values.database.resources | indent 10 }}
+        volumeMounts:
+        - name: data
+          mountPath: /var/lib/pgsql/data
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: {{ .Values.database.name }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.database.name }}
+  namespace: {{ .Values.namespace.name }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+  labels:
+    app.kubernetes.io/name: redhat-build-of-keycloak
+    app.kubernetes.io/component: database
+spec:
+  selector:
+    app.kubernetes.io/name: redhat-build-of-keycloak
+    app.kubernetes.io/component: database
+  ports:
+  - name: postgresql
+    port: 5432
+    targetPort: 5432
+{{- end }}

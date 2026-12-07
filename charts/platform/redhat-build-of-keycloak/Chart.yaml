@@ -1,0 +1,5 @@
+apiVersion: v2
+name: redhat-build-of-keycloak
+description: Red Hat build of Keycloak operator + instance (local OCP SSO IdP)
+version: 0.1.0
+type: application

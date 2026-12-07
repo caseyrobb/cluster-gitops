@@ -53,11 +53,12 @@ database:
   # the running image (verified live) so no new registry surface.
   image: registry.redhat.io/rhel9/postgresql-16@sha256:cf20f6229c5c1cc4cd65be6636b5b06620ba9adb844dfbe080fa7a50605ecd52
   size: 5Gi
-  # sclorg postgresql runs as uid/gid 26 (fixed).
-  securityContext:
-    runAsUser: 26
-    runAsGroup: 26
-    fsGroup: 26
+  # Empty (default): the restricted-v3 SCC assigns uid/fsGroup from the
+  # namespace range. The sclorg postgresql image supports arbitrary-uid
+  # operation (this mirrors the RHBK Operator Guide in-database deployment
+  # example, which also sets no securityContext). Pinning uid/fsGroup to 26
+  # is rejected by the restricted SCC (FailedCreate).
+  securityContext: {}
   resources:
     requests:
       memory: 256Mi

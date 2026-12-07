@@ -45,8 +45,10 @@ spec:
         app.kubernetes.io/name: redhat-build-of-keycloak
         app.kubernetes.io/component: database
     spec:
+{{- with .Values.database.securityContext }}
       securityContext:
-{{ toYaml .Values.database.securityContext | indent 8 }}
+{{ toYaml . | indent 8 }}
+{{- end }}
       containers:
       - name: postgresql
         image: {{ .Values.database.image }}

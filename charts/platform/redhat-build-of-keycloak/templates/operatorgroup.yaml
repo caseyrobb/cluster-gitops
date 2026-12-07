@@ -1,0 +1,18 @@
+{{- if .Values.enabled }}
+{{- if .Values.operatorGroup.enabled }}
+apiVersion: operators.coreos.com/v1
+kind: OperatorGroup
+metadata:
+  name: rhbk-operator
+  namespace: {{ .Values.namespace.name }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+  labels:
+    app.kubernetes.io/name: redhat-build-of-keycloak
+    app.kubernetes.io/component: operator
+# SingleNamespace OG (verified CSV supports OwnNamespace/SingleNamespace).
+spec:
+  targetNamespaces:
+  - {{ .Values.namespace.name }}
+{{- end }}
+{{- end }}

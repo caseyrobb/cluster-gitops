@@ -1,0 +1,50 @@
+{{- if .Values.enabled }}
+{{- /*
+  Keycloak CR v2beta1 = storage version of the 26.6 operator (same API the
+  chaos keycloak CR already runs). httpEnabled with NO tlsSecret and
+  ingress disabled: the operator serves plain HTTP on 8080 and creates no
+  Route/Ingress of its own; the chart's own edge Route below terminates TLS
+  (router wildcard cert) and sets X-Forwarded-*; proxy.headers trusts them.
+  bootstrapAdmin.user.secret is honored ONLY at first master-realm creation;
+  the same Vault value doubles as the admin credential the aap-playbooks
+  rhbk playbook authenticates with.
+*/}}
+apiVersion: k8s.keycloak.org/v2beta1
+kind: Keycloak
+metadata:
+  name: {{ .Values.keycloak.name }}
+  namespace: {{ .Values.namespace.name }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+  labels:
+    app.kubernetes.io/name: redhat-build-of-keycloak
+    app.kubernetes.io/component: instance
+spec:
+  instances: {{ .Values.keycloak.instances }}
+  db:
+    vendor: postgres
+    host: {{ .Values.database.name }}
+    port: 5432
+    database: {{ .Values.database.database }}
+    usernameSecret:
+      name: {{ .Values.secrets.db.name }}
+      key: username
+    passwordSecret:
+      name: {{ .Values.secrets.db.name }}
+      key: password
+  hostname:
+    hostname: {{ .Values.keycloak.hostname }}
+    strict: false
+  http:
+    httpEnabled: true
+  ingress:
+    enabled: false
+  proxy:
+    headers: xforwarded
+  bootstrapAdmin:
+    user:
+      secret: {{ .Values.secrets.admin.name }}
+  additionalOptions:
+  - name: health-enabled
+    value: "true"
+{{- end }}

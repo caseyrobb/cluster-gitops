@@ -1,7 +1,7 @@
-# Cluster-scoped OAuth CR + client-secret ExternalSecret. Gated per cluster.
-# The Keycloak client itself is registered on chaos via caseyrobb/iac
-# apps/openshift-sso (KeycloakOIDCClient); BOTH sides read the same Vault
-# secret chaos/data/keycloak/ocp-client {"client-secret": ...}.
+# OAuth CR + IdP client secret ExternalSecret for the OCP homelab cluster.
+# OAuth is cluster-scoped (oauth.config.openshift.io cluster); it is rendered
+# only when oauth.enabled is true.
+#
 # Master switch for the whole chart. Per-cluster overlays
 # (values/clusters/<cluster>/<chart>.yaml) set this to false to
 # disable the chart on that cluster; ArgoCD prunes its resources
@@ -9,26 +9,22 @@
 enabled: true
 
 oauth:
+  # The oauth.config.openshift.io "cluster" resource exists cluster-wide;
+  # render it only for clusters that opt in via their overlay.
   enabled: false
-  providerName: keycloak
-  issuer: https://keycloak.neozeon.ca/realms/homelab
-  clientID: openshift
-  # Secret in openshift-config, written by the ExternalSecret below.
-  clientSecretName: ocp-keycloak-client
+  # ClusterSecretStore (external-secrets-operator chart) owns Vault auth;
+  # the client secret never transits Git.
   secretStore: vault
-  vaultPath: keycloak/ocp-client
-  vaultProperty: client-secret
-  claims:
-    email:
-    - email
-    groups:
-    - groups
-    name:
-    - name
-    preferredUsername:
-    - preferred_username
-  # Optional: map OpenShift Groups (name == Keycloak group short name,
-  # emitted by the client's ocp-groups-claim mapper) to ClusterRoles.
-  # Membership syncs from the claim at login; seed via `oc adm groups
-  # add-users <group> <user>` for immediate effect.
+  # OpenID identity providers presented on the console login page. Declare
+  # several to run IdPs side-by-side (migration/burn-in); remove an entry to
+  # delete its provider. mappingMethod is always 'claim'.
+  # Each provider:
+  #   name, type (OpenID), issuer, clientID, clientSecretName,
+  #   vaultPath (relative to the store's KV mount), vaultProperty,
+  #   claims: {email: [...], groups: [...], name: [...], preferredUsername: [...]}
+  providers: []
+  # OpenShift group -> ClusterRole bindings. Map IdP group claims (surfaced
+  # as OpenShift groups by the groups claim mapping) to RBAC.
+  # Each entry: group (cluster-admins grants cluster-admin AND Argo CD
+  # admin), argocdRole (proj:default role, argocd-admins gets full admin).
   rbac: {}

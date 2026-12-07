@@ -1,0 +1,6 @@
+# RHBK operator + instance for the ocp (homelab) cluster.
+# After the Keycloak CR reports Ready, run caseyrobb/aap-playbooks
+# rhbk/rhbk.yml ONCE to create realm 'ocp', the 'openshift' client, the
+# ocp-cluster-admins group, and the GitHub IdP (realm content cannot be
+# GitOps'd without embedding the GitHub secret in Git).
+enabled: true

@@ -1,0 +1,80 @@
+# Red Hat build of Keycloak (RHBK) on the OCP homelab cluster.
+# OLM lifecycle is Subscription-driven from redhat-operators, packaged as a
+# chart per this repo's GitOps convention. Chart dir name == namespace
+# because the platform ApplicationSet sets destination.namespace to the chart
+# basename.
+#
+# Scope: operator + ONE instance + its postgres + bootstrap admin + Route.
+# Realm CONTENT (realm 'ocp', the 'openshift' OAuth client, users/groups and
+# the GitHub IdP) is NOT here - the realm import CR would embed the GitHub
+# client secret in Git. It is applied by caseyrobb/aap-playbooks rhbk/rhbk.yml
+# (secrets sourced from Vault at run time).
+#
+# Master switch for the whole chart. Per-cluster overlays
+# (values/clusters/<cluster>/<chart>.yaml) set this to false to
+# disable the chart on that cluster; ArgoCD prunes its resources
+# and the app stays Synced/Healthy rendering nothing.
+enabled: true
+
+namespace:
+  create: true
+  name: redhat-build-of-keycloak
+
+operatorGroup:
+  # SingleNamespace OG (same posture as AAP/NMState). The RHBK operator
+  # watches its own namespace only in this posture.
+  enabled: true
+
+subscription:
+  package: rhbk-operator
+  # stable-v26.6 is the newest catalog channel (verified against the live
+  # packagemanifest: stable-v26.6 -> rhbk-operator.v26.6.9-opr.2).
+  channel: stable-v26.6
+  source: redhat-operators
+  sourceNamespace: openshift-marketplace
+  installPlanApproval: Automatic
+
+keycloak:
+  # Operator names its objects after it (<name>-service, <name>-pods...).
+  name: rhbk
+  instances: 1
+  # Served by the router; *.apps.ocp.redcomet.ca resolves via LAN unbound to
+  # the router VIP and is covered by the cert-manager router wildcard cert.
+  hostname: sso.apps.ocp.redcomet.ca
+
+route:
+  name: rhbk
+  host: sso.apps.ocp.redcomet.ca
+
+database:
+  name: rhbk-postgres
+  database: keycloak
+  # Same rhel9/postgresql-16 the AAP stack already pulls - digest-pinned to
+  # the running image (verified live) so no new registry surface.
+  image: registry.redhat.io/rhel9/postgresql-16@sha256:cf20f6229c5c1cc4cd65be6636b5b06620ba9adb844dfbe080fa7a50605ecd52
+  size: 5Gi
+  # sclorg postgresql runs as uid/gid 26 (fixed).
+  securityContext:
+    runAsUser: 26
+    runAsGroup: 26
+    fsGroup: 26
+  resources:
+    requests:
+      memory: 256Mi
+      cpu: 100m
+    limits:
+      memory: 1Gi
+
+secrets:
+  # ESO ClusterSecretStore (external-secrets-operator chart) owns Vault auth;
+  # secrets never transit Git.
+  secretStore: vault
+  admin:
+    # Keys: username, password. Bootstrap admin (only honored at first
+    # master-realm creation) AND the credential rhbk/rhbk.yml logs in with.
+    name: rhbk-bootstrap-admin
+    vaultPath: ocp/rhbk-admin
+  db:
+    # Keys: username, password.
+    name: rhbk-db-credentials
+    vaultPath: ocp/rhbk-db

@@ -1,0 +1,29 @@
+{{- if .Values.enabled }}
+{{- /*
+  Edge termination with the router default (cert-manager ACME wildcard for
+  *.apps.ocp.redcomet.ca). The operator creates no Route itself (ingress
+  disabled); we point at the operator-managed <name>-service HTTP port.
+*/}}
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: {{ .Values.route.name }}
+  namespace: {{ .Values.namespace.name }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+  labels:
+    app.kubernetes.io/name: redhat-build-of-keycloak
+    app.kubernetes.io/component: instance
+spec:
+  host: {{ .Values.route.host }}
+  to:
+    kind: Service
+    name: {{ .Values.keycloak.name }}-service
+    weight: 100
+  port:
+    targetPort: 8080
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+  wildcardPolicy: None
+{{- end }}

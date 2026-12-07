@@ -1,9 +1,40 @@
-# Keycloak SSO for the OCP homelab cluster (client registered on chaos via
-# caseyrobb/iac apps/openshift-sso MR; realm homelab is GitHub-brokered).
+# Enable the oauth.config.openshift.io "cluster" resource on ocp only.
+# Two OpenID providers side-by-side (console login shows both):
+#   keycloak - chaos Keycloak (incumbent; REMOVE after RHBK burn-in)
+#   rhbk     - local Red Hat build of Keycloak (realm content applied by
+#              caseyrobb/aap-playbooks rhbk/rhbk.yml; console login via it
+#              only works after that playbook has run)
+# The ocp-cluster-admins OpenShift group (created from the 'groups' claim)
+# maps to cluster-admin AND the Argo CD admin role.
 oauth:
   enabled: true
+  providers:
+  - name: keycloak
+    type: OpenID
+    issuer: "https://keycloak.neozeon.ca/realms/homelab"
+    clientID: openshift
+    clientSecretName: ocp-keycloak-client
+    vaultPath: keycloak/ocp-client
+    vaultProperty: client-secret
+    claims:
+      email: ["email"]
+      groups: ["groups"]
+      name: ["name"]
+      preferredUsername: ["preferred_username"]
+  - name: rhbk
+    type: OpenID
+    issuer: "https://sso.apps.ocp.redcomet.ca/realms/ocp"
+    clientID: openshift
+    clientSecretName: ocp-rhbk-client
+    vaultPath: ocp/rhbk-openshift-client
+    vaultProperty: client-secret
+    claims:
+      email: ["email"]
+      groups: ["groups"]
+      name: ["name"]
+      preferredUsername: ["preferred_username"]
   rbac:
     ocp-cluster-admins:
       clusterRole: cluster-admin
-      users:
-      - crobb
+      argocdRole: argocd-admins
+      users: []

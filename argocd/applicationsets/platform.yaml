@@ -38,6 +38,15 @@ spec:
         server: '{{.server}}'
         namespace: '{{.path.basename}}'
       ignoreDifferences:
+        # flightctl (redhat-rhem) operator owns this cluster-scoped SCC: it
+        # stamps defaults/rules after creation, so Git can never converge on
+        # the live object - the app sits OutOfSync forever. Name-scoped; the
+        # operator is the single writer.
+        - group: security.openshift.io
+          kind: SecurityContextConstraints
+          name: flightctl-delta-worker
+          jqPathExpressions:
+            - .
         # serverless-operator normalizes spec.ingress (adds contour/registry
         # defaults) - Git declares the normalized form but the operator may
         # still stamp ordering; ignore spec drift on this CR.

@@ -37,28 +37,16 @@ spec:
       destination:
         server: '{{.server}}'
         namespace: '{{.path.basename}}'
-      # Helm-hook objects (cert/key generators, preupgrade scale job) are
-      # applied as PreSync hooks and never receive a per-resource sync
-      # status in Argo -> the app would report OutOfSync forever. Name-scoped
-      # to the redhat-rhem chart's hook resources.
-      ignoreResourceStatuses:
-        - ConfigMap/flightctl-cert-generator-script
-        - ConfigMap/flightctl-encryption-key-generator-script
-        - ServiceAccount/flightctl-cert-generator
-        - ServiceAccount/flightctl-encryption-key-generator
-        - ServiceAccount/flightctl-upgrade
-        - Role/flightctl-cert-generator
-        - Role/flightctl-encryption-key-generator
-        - Role/flightctl-upgrade
-        - RoleBinding/flightctl-cert-generator
-        - RoleBinding/flightctl-encryption-key-generator
-        - RoleBinding/flightctl-upgrade
-        - Job/flightctl-cert-generator-1
-        - Job/flightctl-encryption-key-generator-1
-        - Job/flightctl-preupgrade-scale-to-zero
-        - Job/flightctl-db-migration-1
-        - Job/flightctl-db-migration-1-dryrun
       ignoreDifferences:
+        # flightctl (redhat-rhem) operator owns this cluster-scoped SCC: it
+        # stamps defaults/rules after creation, so Git can never converge on
+        # the live object - the app sits OutOfSync forever. Name-scoped; the
+        # operator is the single writer.
+        - group: security.openshift.io
+          kind: SecurityContextConstraints
+          name: flightctl-delta-worker
+          jqPathExpressions:
+            - .
         # serverless-operator normalizes spec.ingress (adds contour/registry
         # defaults) - Git declares the normalized form but the operator may
         # still stamp ordering; ignore spec drift on this CR.
